@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: Sơ đồ tổ chức Marketing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!--
+    Kế hoạch thực thi (Source Material Integration Plan):
+    1.  Phân tích Material: Phân tích file org_chart_marketing.md. Cấu trúc gồm CEO -> CMO -> 5 Trụ cột (Pillars): 1) Brand & Comms, 2) Performance & Growth, 3) Data & Ops, 4) Product & Channel, 5) Hỗ trợ & Tổ chức.
+    2.  Kế hoạch Cấu trúc SPA:
+        * Section 1: Giới thiệu & Sơ đồ cấp cao (CEO -> CMO -> 5 Trụ cột) - Dùng HTML/CSS.
+        * Section 2: Phân bổ 5 Trụ cột (Dùng Donut Chart - Chart.js) với dữ liệu giả định về phân bổ nhân sự (headcount).
+        * Section 3: Phân tích chi tiết 5 Trụ cột (Dùng Grid Layout):
+            * Trụ cột 1 (Brand): Dùng Bar Chart (Chart.js) cho headcount các team con.
+            * Trụ cột 2 (Performance): Dùng Stacked Bar Chart (Chart.js) cho phân bổ ngân sách giả định.
+            * Trụ cột 3 (Data): Dùng Sơ đồ quy trình (HTML/CSS) cho luồng dữ liệu.
+            * Trụ cột 4 & 5 (Product/Support): Dùng danh sách HTML/CSS có cấu trúc.
+        * Section 4: KPIs Marketing (Dùng Line Chart - Chart.js) thể hiện xu hướng giả định (ROAS, Leads).
+    3.  Kế hoạch Chọn Visualization (Embedded in comment below):
+        * Sơ đồ cấp cao (Hierarchy): Mục tiêu 'Organize'. Chọn 'Flow Chart (HTML/CSS)'. Lý do: Tốt nhất cho phân cấp. KHÔNG DÙNG SVG/MERMAID.
+        * Phân bổ 5 Trụ cột (Composition): Mục tiêu 'Compare (Composition)'. Chọn 'Donut Chart (Chart.js)'. Lý do: Trực quan hóa tỷ lệ phần trăm. KHÔNG DÙNG SVG.
+        * Team con Trụ cột 1 (Categories): Mục tiêu 'Compare (Categories)'. Chọn 'Horizontal Bar Chart (Chart.js)'. Lý do: So sánh số lượng giữa các team. KHÔNG DÙNG SVG.
+        * Ngân sách Trụ cột 2 (Composition within categories): Mục tiêu 'Compare'. Chọn 'Stacked Bar Chart (Chart.js)'. Lý do: Hiển thị phân bổ (Media, Tools) trong từng team con. KHÔNG DÙNG SVG.
+        * Quy trình Trụ cột 3 (Process): Mục tiêu 'Organize'. Chọn 'Flow Chart (HTML/CSS)'. Lý do: Hiển thị luồng (Data -> Insight -> Action). KHÔNG DÙNG SVG/MERMAID.
+        * Xu hướng KPIs (Time): Mục tiêu 'Change'. Chọn 'Line Chart (Chart.js)'. Lý do: Tiêu chuẩn cho dữ liệu theo thời gian. KHÔNG DÙNG SVG.
+    4.  Xác nhận: KHÔNG SỬ DỤNG Mermaid JS. KHÔNG SỬ DỤNG SVG.
+    5.  Bảng màu (Palette): Sử dụng 'Năng động & Vui tươi' (Energetic & Playful) - #004385, #0074D9, #FF851B, #FFDC00, #3D9970.
+    -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .flow-node {
+            background-color: #004385; /* darkBlue */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+        .flow-node-cmo {
+            background-color: #0074D9; /* brightBlue */
+        }
+        .flow-node-pillar {
+            background-color: #3D9970; /* teal */
+            width: 150px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .flow-node-data {
+             background-color: #FF851B; /* orange */
+             padding: 0.5rem 1rem;
+             font-weight: 600;
+             border-radius: 0.5rem;
+             color: white;
+        }
+        .flow-arrow {
+            width: 2px;
+            height: 2rem;
+            background-color: #cbd5e1;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+        }
+        .flow-arrow::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid #cbd5e1;
+        }
+        .flow-arrow-h {
+            width: 2rem;
+            height: 2px;
+            background-color: #cbd5e1;
+            position: relative;
+        }
+        .flow-arrow-h::after {
+            content: '';
+            position: absolute;
+            right: -1px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 8px solid #cbd5e1;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <header class="bg-white shadow-md w-full">
+        <div class="container mx-auto px-6 py-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-[#004385]">Cấu trúc Phòng Marketing Hiện đại</h1>
+            <p class="mt-2 text-lg text-gray-600">Phân tích trực quan 5 trụ cột của một bộ máy Marketing dựa trên sơ đồ tổ chức (`org_chart_marketing.md`).</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+
+        <section class="card">
+            <h2 class="text-2xl font-bold mb-4 text-[#004385]">Cấu trúc Tổng thể Cấp cao</h2>
+            <p class="mb-8 text-gray-700">Mọi phòng Marketing đều hoạt động dưới sự chỉ đạo của Ban Giám đốc (CEO) và được dẫn dắt bởi Giám đốc Marketing (CMO). CMO chịu trách nhiệm điều phối 5 trụ cột chức năng chính.</p>
+            <div class="flex flex-col items-center">
+                <div class="flow-node">CEO / Ban Giám đốc</div>
+                <div class="flow-arrow"></div>
+                <div class="flow-node flow-node-cmo">CMO (Giám đốc Marketing)</div>
+                <div class="flow-arrow"></div>
+                <div class="w-full h-2 bg-gray-300 max-w-4xl"></div>
+                <div class="flex flex-col md:flex-row w-full max-w-4xl justify-between">
+                    <div class="w-2 h-8 bg-gray-300 mx-auto md:mx-0"></div>
+                    <div class="w-2 h-8 bg-gray-300 mx-auto md:mx-0"></div>
+                    <div class="w-2 h-8 bg-gray-300 mx-auto md:mx-0"></div>
+                    <div class="w-2 h-8 bg-gray-300 mx-auto md:mx-0"></div>
+                    <div class="w-2 h-8 bg-gray-300 mx-auto md:mx-0"></div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-4 mt-2">
+                    <div class="flow-node flow-node-pillar">1. Brand & Comms</div>
+                    <div class="flow-node flow-node-pillar">2. Performance & Growth</div>
+                    <div class="flow-node flow-node-pillar">3. Data & Ops</div>
+                    <div class="flow-node flow-node-pillar">4. Product & Channel</div>
+                    <div class="flow-node flow-node-pillar">5. Hỗ trợ & Tổ chức</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="text-2xl font-bold mb-4 text-[#004385]">Phân bổ Nguồn lực 5 Trụ cột (Giả định)</h2>
+            <p class="mb-6 text-gray-700">Dưới đây là phân bổ nhân sự (headcount) giả định cho 5 trụ cột. Các trụ cột trực tiếp tạo ra khách hàng (Brand & Performance) thường chiếm tỷ trọng nhân sự lớn nhất.</p>
+            <div class="chart-container h-96 max-h-[400px]">
+                <canvas id="pillarDonutChart"></canvas>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <div class="card flex flex-col">
+                <h3 class="text-xl font-bold mb-4 text-[#0074D9]">Trụ cột 1: Brand & Communications</h3>
+                <p class="mb-6 text-gray-700 flex-grow">Chịu trách nhiệm xây dựng hình ảnh, cảm xúc và câu chuyện thương hiệu. Đây là nơi sản sinh ra "vũ khí" sáng tạo (hình ảnh, video, nội dung) và quản lý danh tiếng.</p>
+                <div class="chart-container h-96 max-h-[400px]">
+                    <canvas id="brandBarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card flex flex-col">
+                <h3 class="text-xl font-bold mb-4 text-[#0074D9]">Trụ cột 2: Performance & Growth</h3>
+                <p class="mb-6 text-gray-700 flex-grow">Tập trung vào việc thúc đẩy doanh thu, thu thập khách hàng tiềm năng và tối ưu quảng cáo trả phí. Đây là bộ máy "cỗ máy kiếm tiền" dựa trên dữ liệu.</p>
+                <div class="chart-container h-96 max-h-[400px]">
+                    <canvas id="perfStackedBarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card flex flex-col">
+                <h3 class="text-xl font-bold mb-4 text-[#0074D9]">Trụ cột 3: Data & Operations</h3>
+                <p class="mb-6 text-gray-700 flex-grow">Là "bộ não" phân tích và "xương sống" công nghệ. Trụ cột này biến dữ liệu thô thành insight (sự thật ngầm hiểu) và tự động hóa các quy trình marketing.</p>
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 p-4">
+                    <div class="flow-node-data">Data<br>Analytics</div>
+                    <div class="flow-arrow-h hidden md:block"></div>
+                    <div class="flow-arrow md:hidden"></div>
+                    <div class="flow-node-data">Customer<br>Insight</div>
+                    <div class="flow-arrow-h hidden md:block"></div>
+                    <div class="flow-arrow md:hidden"></div>
+                    <div class="flow-node-data">Market<br>Research</div>
+                    <div class="flow-arrow-h hidden md:block"></div>
+                    <div class="flow-arrow md:hidden"></div>
+                    <div class="flow-node-data">Marketing<br>Operations</div>
+                </div>
+                <p class="mt-4 text-center text-gray-600">Quy trình: Thu thập dữ liệu $\rightarrow$ Tìm kiếm Insight $\rightarrow$ Vận hành & Tự động hóa.</p>
+            </div>
+
+            <div class="card flex flex-col">
+                <h3 class="text-xl font-bold mb-4 text-[#0074D9]">Trụ cột 4 & 5: Sản phẩm, Kênh & Hỗ trợ</h3>
+                <p class="mb-6 text-gray-700 flex-grow">Đây là các trụ cột hỗ trợ chiến lược, đảm bảo sản phẩm được tung ra thị trường đúng cách, hỗ trợ các kênh bán hàng (trade) và đảm bảo nguồn lực (HR, Agency).</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold text-lg text-[#3D9970]">Trụ cột 4: Product & Channel</h4>
+                        <ul class="list-disc list-inside mt-2 space-y-1 text-gray-700">
+                            <li>Product Marketing Team (PMM)</li>
+                            <li>Event Team</li>
+                            <li>Trade Marketing Team</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg text-[#3D9970]">Trụ cột 5: Hỗ trợ & Tổ chức</h4>
+                        <ul class="list-disc list-inside mt-2 space-y-1 text-gray-700">
+                            <li>Talent Acquisition (Tuyển dụng)</li>
+                            <li>Training & Development (Đào tạo)</li>
+                            <li>Agency Coordinator (Điều phối)</li>
+                            <li>Performance & KPI Manager</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <section class="card mt-8">
+            <h2 class="text-2xl font-bold mb-4 text-[#004385]">KPIs Marketing Trọng yếu (Xu hướng Giả định)</h2>
+            <p class="mb-6 text-gray-700">Một cấu trúc phòng Marketing mạnh mẽ và cân bằng giữa Brand - Performance - Data sẽ thúc đẩy các chỉ số quan trọng nhất tăng trưởng bền vững theo thời gian.</p>
+            <div class="chart-container h-96 max-h-[400px]">
+                <canvas id="kpiLineChart"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center p-6 text-gray-600 bg-gray-100 mt-8">
+        Infographic được tạo tự động dựa trên `org_chart_marketing.md`.
+    </footer>
+
+    <script>
+        (function() {
+            
+            const colors = {
+                darkBlue: '#004385',
+                brightBlue: '#0074D9',
+                orange: '#FF851B',
+                yellow: '#FFDC00',
+                teal: '#3D9970',
+                gray: '#cbd5e1'
+            };
+
+            function wrapText(label, maxWidth = 16) {
+                if (typeof label !== 'string' || label.length <= maxWidth) {
+                    return label;
+                }
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                for (const word of words) {
+                    if ((currentLine + ' ' + word).trim().length > maxWidth) {
+                        lines.push(currentLine.trim());
+                        currentLine = word;
+                    } else {
+                        currentLine = (currentLine + ' ' + word).trim();
+                    }
+                }
+                lines.push(currentLine.trim());
+                return lines;
+            }
+
+            const tooltipTitleCallback = (tooltipItems) => {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                } else {
+                    return label;
+                }
+            };
+            
+            const defaultChartOptions = {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#1f2937'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: tooltipTitleCallback
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#4b5563' },
+                        grid: { display: false }
+                    },
+                    y: {
+                        ticks: { color: '#4b5563' },
+                        grid: { color: '#e5e7eb' }
+                    }
+                }
+            };
+
+            const pillarDonutCtx = document.getElementById('pillarDonutChart');
+            if (pillarDonutCtx) {
+                new Chart(pillarDonutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [
+                            'Brand & Comms', 
+                            'Performance & Growth', 
+                            'Data & Ops', 
+                            'Product & Channel', 
+                            'Hỗ trợ & Tổ chức'
+                        ],
+                        datasets: [{
+                            label: 'Phân bổ Nhân sự (Headcount %)',
+                            data: [35, 30, 15, 15, 5],
+                            backgroundColor: [
+                                colors.brightBlue,
+                                colors.orange,
+                                colors.teal,
+                                colors.yellow,
+                                colors.darkBlue
+                            ],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#1f2937'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    title: tooltipTitleCallback
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const brandBarCtx = document.getElementById('brandBarChart');
+            if (brandBarCtx) {
+                const brandLabels = [
+                    'Brand Manager', 
+                    'Creative Team', 
+                    'Content Marketing Team', 
+                    'PR & Social Media Team'
+                ].map(label => wrapText(label, 16));
+
+                new Chart(brandBarCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: brandLabels,
+                        datasets: [{
+                            label: 'Số lượng Nhân sự (Giả định)',
+                            data: [3, 5, 4, 5],
+                            backgroundColor: colors.brightBlue,
+                            borderColor: colors.darkBlue,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        ...defaultChartOptions,
+                        indexAxis: 'y',
+                        scales: {
+                            x: {
+                                ticks: { color: '#4b5563' },
+                                grid: { color: '#e5e7eb' }
+                            },
+                            y: {
+                                ticks: { color: '#4b5563' },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const perfStackedBarCtx = document.getElementById('perfStackedBarChart');
+            if (perfStackedBarCtx) {
+                const perfLabels = [
+                    'Performance Team', 
+                    'SEO Team', 
+                    'CRM & Retention Team'
+                ].map(label => wrapText(label, 16));
+
+                new Chart(perfStackedBarCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: perfLabels,
+                        datasets: [
+                            {
+                                label: 'Ngân sách Media',
+                                data: [70, 15, 15],
+                                backgroundColor: colors.orange,
+                            },
+                            {
+                                label: 'Công cụ (Tools)',
+                                data: [15, 10, 5],
+                                backgroundColor: colors.yellow,
+                            },
+                            {
+                                label: 'Nhân sự',
+                                data: [15, 5, 5],
+                                backgroundColor: colors.gray,
+                            }
+                        ]
+                    },
+                    options: {
+                        ...defaultChartOptions,
+                        scales: {
+                            x: {
+                                stacked: true,
+                                ticks: { color: '#4b5563' },
+                                grid: { display: false }
+                            },
+                            y: {
+                                stacked: true,
+                                ticks: { color: '#4b5563' },
+                                grid: { color: '#e5e7eb' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const kpiLineCtx = document.getElementById('kpiLineChart');
+            if (kpiLineCtx) {
+                new Chart(kpiLineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Quý 1', 'Quý 2', 'Quý 3', 'Quý 4'],
+                        datasets: [
+                            {
+                                label: 'ROAS (Lợi nhuận trên Chi tiêu QC)',
+                                data: [3.5, 4.0, 4.2, 5.0],
+                                borderColor: colors.orange,
+                                backgroundColor: colors.orange + '33',
+                                fill: false,
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Leads (Ngàn)',
+                                data: [10, 12, 15, 18],
+                                borderColor: colors.brightBlue,
+                                backgroundColor: colors.brightBlue + '33',
+                                fill: false,
+                                tension: 0.1
+                            },
+                             {
+                                label: 'Brand Lift (Nhận diện Thương hiệu %)',
+                                data: [5, 7, 10, 13],
+                                borderColor: colors.teal,
+                                backgroundColor: colors.teal + '33',
+                                fill: false,
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        ...defaultChartOptions,
+                        scales: {
+                             x: {
+                                ticks: { color: '#4b5563' },
+                                grid: { display: false }
+                            },
+                            y: {
+                                ticks: { color: '#4b5563' },
+                                grid: { color: '#e5e7eb' }
+                            }
+                        }
+                    }
+                });
+            }
+
+        })();
+    </script>
+</body>
+</html>
